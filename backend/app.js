@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { config } from "./src/config/env.config.js";
+import { errorHandler } from "./src/middlewares/error.middleware.js";
 
 const app = express();
 
@@ -14,7 +15,7 @@ app.use(
 
 app.use(
   express.json({
-    limit: "16kb",
+    limit: "128kb",
   }),
 );
 
@@ -28,8 +29,11 @@ app.use(
 app.use(cookieParser());
 app.use(express.static("public"));
 
-import { userRoutes } from "./src/routes/index.js";
+import { entryRoutes, userRoutes } from "./src/routes/index.js";
 
 app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/entries", entryRoutes);
+
+app.use(errorHandler);
 
 export default app;

@@ -42,7 +42,7 @@ export const logInUser = asyncHandler(async (req, res) => {
 
 export const logOutUser = asyncHandler(async (req, res) => {
   const userId = req.user.id;
-  const refreshToken = req.cookies.refreshToken;
+  const refreshToken = req.cookies?.refreshToken;
 
   const options = await userService.logOutUser(userId, refreshToken);
 

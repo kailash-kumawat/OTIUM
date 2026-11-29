@@ -1,7 +1,37 @@
-export const errorHandler = (_, res, next, err) => {
-  res.status(err.statusCode || 500).json({
+import { ApiError } from "../utils/ApiError.js";
+
+const isHttpErrorStatus = (statusCode) =>
+  Number.isInteger(statusCode) && statusCode >= 400 && statusCode <= 599;
+
+export const errorHandler = (err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const isApiError = err instanceof ApiError;
+  const isPayloadTooLarge = err?.type === "entity.too.large";
+  const isInvalidJson = err?.type === "entity.parse.failed";
+  const statusCode = isApiError && isHttpErrorStatus(err.statusCode)
+    ? err.statusCode
+    : isPayloadTooLarge
+      ? 413
+      : isInvalidJson
+        ? 400
+      : 500;
+  const message = isApiError
+    ? err.message
+    : isPayloadTooLarge
+      ? "Request body too large"
+      : isInvalidJson
+        ? "Invalid JSON request body"
+        : "Internal Server Error";
+  const errors = isApiError ? err.errors : [];
+
+  return res.status(statusCode).json({
+    data: null,
+    statusCode,
+    message,
     success: false,
-    message: err.message || "Internal Server Error",
-    errors: err.errors || [],
+    errors,
   });
 };

@@ -79,9 +79,10 @@ model Consent {
 model Entry {
   id         String                      @id @default(uuid())
   content    String
-  embedding  Unsupported("vector[1536]")
+  embedding  Unsupported("vector(1536)")?
   created_at DateTime                    @default(now())
-  deleted_at DateTime
+  updated_at DateTime                    @default(now()) @updatedAt
+  deleted_at DateTime?
   themes     Theme[]
   user       User                        @relation(fields: [userId], references: [id])
   userId     String

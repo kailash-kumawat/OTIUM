@@ -3,6 +3,9 @@ import bcrypt from "bcrypt";
 import crypto from "crypto";
 import {
   ApiError,
+  getAuthCookieOptions,
+  getClearAuthCookieOptions,
+  getTokenExpiresAt,
   generateAccessAndRefreshTokens,
   hashToken,
   sendPasswordResetEmail,
@@ -23,6 +26,7 @@ export const createUser = async ({ name, email, password }) => {
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
+  // TODO: signup not tested with consent.
   try {
     return await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -54,23 +58,29 @@ export const createUser = async ({ name, email, password }) => {
     });
   } catch (error) {
     if (
-      err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === "P2002"
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
     ) {
       throw new ApiError(409, "User already exists");
     }
-    throw err;
+    throw error;
   }
 };
 
 export const logInUser = async ({ email, password }) => {
   const existingUser = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, name: true, email: true, password: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      password: true,
+      deleted_at: true,
+    },
   });
 
-  if (!existingUser) {
-    throw new ApiError(404, "User not found with this email");
+  if (!existingUser || existingUser.deleted_at !== null) {
+    throw new ApiError(401, "Invalid email or password");
   }
 
   const isPasswordCorrect = await bcrypt.compare(
@@ -79,15 +89,15 @@ export const logInUser = async ({ email, password }) => {
   );
 
   if (!isPasswordCorrect) {
-    throw new ApiError(401, "Invalid password");
+    throw new ApiError(401, "Invalid email or password");
   }
 
-  const { password: _, ...safeUser } = existingUser;
+  const { password: _, deleted_at: __, ...safeUser } = existingUser;
 
   const { accessToken, refreshToken } =
     generateAccessAndRefreshTokens(safeUser);
 
-  const expiresAtDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const expiresAtDate = getTokenExpiresAt(refreshToken);
   const hashedRefreshToken = hashToken(refreshToken);
 
   await prisma.session.create({
@@ -98,24 +108,8 @@ export const logInUser = async ({ email, password }) => {
     },
   });
 
-  // TODO: Move below options to controller.
-  const isProduction = config.nodeEnv === "production";
-
-  const accessTokenOptions = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
-    path: "/",
-    maxAge: 1000 * 60 * 15,
-  };
-
-  const refreshTokenOptions = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
-    path: "/",
-    maxAge: 1000 * 60 * 60 * 24 * 7,
-  };
+  const { accessToken: accessTokenOptions, refreshToken: refreshTokenOptions } =
+    getAuthCookieOptions(config.nodeEnv, accessToken, refreshToken);
 
   return {
     safeUser,
@@ -127,35 +121,25 @@ export const logInUser = async ({ email, password }) => {
 };
 
 export const logOutUser = async (userId, refreshToken) => {
-  const hashedIncomingToken = hashToken(refreshToken);
+  if (typeof refreshToken === "string" && refreshToken.length > 0) {
+    const session = await prisma.session.findFirst({
+      where: {
+        userId,
+        refresh_token: hashToken(refreshToken),
+        revoked_at: null,
+      },
+      select: { id: true },
+    });
 
-  const session = await prisma.session.findFirst({
-    where: {
-      userId,
-      refresh_token: hashedIncomingToken,
-      revoked_at: null,
-    },
-  });
-
-  if (!session) {
-    throw new ApiError(400, "Session not found or already logged out");
+    if (session) {
+      await prisma.session.updateMany({
+        where: { id: session.id, revoked_at: null },
+        data: { revoked_at: new Date() },
+      });
+    }
   }
 
-  await prisma.session.update({
-    where: { id: session.id },
-    data: { revoked_at: new Date() },
-  });
-
-  const isProduction = config.nodeEnv === "production";
-
-  const options = {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
-    path: "/",
-  };
-
-  return options;
+  return getClearAuthCookieOptions(config.nodeEnv);
 };
 
 export const getUser = async (userId) => {

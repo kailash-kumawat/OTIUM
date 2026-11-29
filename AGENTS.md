@@ -63,3 +63,23 @@ OTIUM should never rush, interrupt or force users to rate their emotions.
 ## Product Principle
 
 Build a calm, reliable writing experience first. Introduce AI intelligence gradually without interrupting the user.
+
+## Developer Learning and Code Explanation
+
+The founder is actively learning full-stack development, backend engineering, system design, and AI/ML.
+
+When implementing code:
+
+1. Prefer clean, maintainable, production-appropriate code.
+2. Do not unnecessarily oversimplify code just to make it look beginner-friendly.
+3. Use modern JavaScript and appropriate professional patterns.
+4. When introducing unfamiliar or intermediate-to-advanced concepts, explain:
+   - What the code does.
+   - Why this approach is used.
+   - How it works internally.
+   - What alternatives exist and why they were not selected.
+5. Highlight important security, performance, and architectural decisions.
+6. Do not introduce unnecessary abstractions or complexity.
+7. After each implementation, provide a concise learning summary with important concepts and suggested practice exercises.
+
+The goal is to build a production-quality product while helping the founder gradually become capable of understanding, reviewing, debugging, and independently implementing its code.
