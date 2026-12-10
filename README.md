@@ -2,8 +2,8 @@
 
 **Leisure — A calmer mind.**
 
-In classical Roman thought, *otium* referred to leisure and contemplative free
-time, often contrasted with *negotium*, the demands of work and public life.
+In classical Roman thought, _otium_ referred to leisure and contemplative free
+time, often contrasted with _negotium_, the demands of work and public life.
 OTIUM takes inspiration from that idea as a modern product philosophy; it is
 not a claim that the historical concept described this software.
 
@@ -21,14 +21,14 @@ backend currently provides authentication, user account operations, and an
 authenticated API for personal entries. The React frontend is an early visual
 shell and is not yet connected to those APIs.
 
-| Area | Current state |
-| --- | --- |
-| Backend API | Authentication, user operations, password reset, and Entry CRUD are implemented. |
-| PostgreSQL | Prisma models and migrations cover users, sessions, consent, entries, themes, and insights. |
-| Frontend | Vite/React app with a single placeholder home route; Entry writing and account flows are not implemented in the UI. |
+| Area              | Current state                                                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend API       | Authentication, user operations, password reset, and Entry CRUD are implemented.                                                              |
+| PostgreSQL        | Prisma models and migrations cover users, sessions, consent, entries, themes, and insights.                                                   |
+| Frontend          | Vite/React app with a single placeholder home route; Entry writing and account flows are not implemented in the UI.                           |
 | Integration tests | PostgreSQL scenarios and a fail-closed test harness exist; live integration tests have not been verified against the dedicated test database. |
-| AI processing | Planned. The Python worker file contains a TODO outline; there is no running embedding, clustering, or insight pipeline. |
-| Desktop app | An incomplete Electron shell; not a supported end-user client yet. |
+| AI processing     | Planned. The Python worker file contains a TODO outline; there is no running embedding, clustering, or insight pipeline.                      |
+| Desktop app       | An incomplete Electron shell; not a supported end-user client yet.                                                                            |
 
 ## Product philosophy
 
@@ -138,21 +138,21 @@ AGENTS.md                    Project-specific development instructions
 All endpoints are mounted under `/api/v1`. Protected endpoints accept the
 access-token cookie or a Bearer token.
 
-| Method | Path | Purpose | Access |
-| --- | --- | --- | --- |
-| `POST` | `/users/register` | Register an account | Public |
-| `POST` | `/users/login` | Log in | Public |
-| `POST` | `/users/refresh-token` | Rotate refresh and access tokens | Refresh cookie |
-| `POST` | `/users/logout` | Revoke refresh session and clear auth cookies | Protected |
-| `GET`, `PATCH` | `/users/profile` | Read or update current profile | Protected |
-| `PUT` | `/users/password` | Change current password | Protected |
-| `POST` | `/users/reset` | Request a password reset | Public |
-| `PUT` | `/users/reset-password` | Complete a password reset | Public, reset token required |
-| `POST` | `/entries` | Create an Entry | Protected |
-| `GET` | `/entries?page=1&limit=20` | List current user's active Entries | Protected |
-| `GET` | `/entries/:id` | Retrieve an active Entry | Protected, owner only |
-| `PATCH` | `/entries/:id` | Update Entry content | Protected, owner only |
-| `DELETE` | `/entries/:id` | Soft-delete an Entry | Protected, owner only |
+| Method         | Path                       | Purpose                                       | Access                       |
+| -------------- | -------------------------- | --------------------------------------------- | ---------------------------- |
+| `POST`         | `/users/register`          | Register an account                           | Public                       |
+| `POST`         | `/users/login`             | Log in                                        | Public                       |
+| `POST`         | `/users/refresh-token`     | Rotate refresh and access tokens              | Refresh cookie               |
+| `POST`         | `/users/logout`            | Revoke refresh session and clear auth cookies | Protected                    |
+| `GET`, `PATCH` | `/users/profile`           | Read or update current profile                | Protected                    |
+| `PUT`          | `/users/password`          | Change current password                       | Protected                    |
+| `POST`         | `/users/reset`             | Request a password reset                      | Public                       |
+| `PUT`          | `/users/reset-password`    | Complete a password reset                     | Public, reset token required |
+| `POST`         | `/entries`                 | Create an Entry                               | Protected                    |
+| `GET`          | `/entries?page=1&limit=20` | List current user's active Entries            | Protected                    |
+| `GET`          | `/entries/:id`             | Retrieve an active Entry                      | Protected, owner only        |
+| `PATCH`        | `/entries/:id`             | Update Entry content                          | Protected, owner only        |
+| `DELETE`       | `/entries/:id`             | Soft-delete an Entry                          | Protected, owner only        |
 
 Entry create and update accept `{ "content": "..." }`. Responses omit the
 owner ID and embedding. Entry lists default to 20 items, allow up to 100 per
