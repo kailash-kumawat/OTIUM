@@ -6,7 +6,12 @@
   "scripts": {
     "build": "npx prisma generate && npx prisma migrate build",
     "start": "nodemon index.js",
-    "test": "node --test"
+    "test": "npm run test:unit",
+    "test:unit": "node --import ./test/unit-preload.js --test ./test/auth-error.test.js ./test/auth-lifecycle.test.js ./test/entries.test.js ./test/signup-duplicate.test.js ./test/integrationDatabaseConfig.test.js",
+    "test:integration": "node ./test/integration/run.js",
+    "test:all": "npm run test:unit && npm run test:integration",
+    "test:db:status": "node ./test/integration/prisma-test-db.js migrate status",
+    "test:db:migrate": "node ./test/integration/prisma-test-db.js migrate deploy"
   },
   "keywords": [],
   "author": "",

@@ -42,8 +42,8 @@ present and clears both cookies idempotently.
 Express errors are handled after API routes and serialized with `data`,
 `statusCode`, `message`, `success`, and `errors`. `ApiError` details are
 preserved, while unexpected errors use a generic 500 response. Run the focused
-backend suite from `backend/` with `npm test` (Node's built-in test runner; no
-additional test dependency is required).
+mocked backend suite from `backend/` with `npm test` (Node's built-in test
+runner; no additional test dependency is required).
 
 Signup maps Prisma `P2002` unique-constraint errors raised during its transaction
 to the existing `409 User already exists` API error. Other transaction failures
@@ -153,3 +153,88 @@ List response shape:
   "success": true
 }
 ```
+
+## PostgreSQL integration test environment
+
+The ordinary `npm test` and `npm run test:unit` commands run only mocked tests.
+Their preload replaces any inherited `DATABASE_URL` with a synthetic local
+URL, so those commands cannot fall back to the development database `MORA`.
+The PostgreSQL suite is separate and runs serially with
+`npm run test:integration`; `npm run test:all` runs the unit and integration
+suites in sequence.
+
+Integration commands require `OTIUM_TEST_DATABASE_URL`. The test preload
+validates it before importing the Prisma client or application modules. It must
+be a PostgreSQL URL whose database is exactly `otium_test` and whose host is
+`localhost`, `127.0.0.1`, or `::1`. The validated value is then assigned to
+`DATABASE_URL`; the normal `.env` value is never used as a fallback. Validation
+errors do not include the supplied URL or credentials. Integration-only JWT and
+email settings are synthetic values and are not inherited from `.env`.
+
+The dedicated `otium_test` database must be created manually in the same local
+PostgreSQL instance used for development. It was absent at the time this setup
+was prepared. Do not point these commands at `MORA`, staging, or production.
+For example, from a local PowerShell terminal, connect to the local maintenance
+database with your PostgreSQL administration tool and issue the following SQL,
+substituting the existing local development role:
+
+```sql
+CREATE DATABASE otium_test OWNER <local_development_role>;
+```
+
+Then set a dedicated URL in the terminal. Replace the placeholders locally;
+never save real credentials in source control. Percent-encode reserved URL
+characters in the password.
+
+```powershell
+$env:OTIUM_TEST_DATABASE_URL = "postgresql://<local_role>:<local_password>@localhost:5432/otium_test?schema=public"
+npm run test:db:status
+```
+
+The status and migration commands use a small launcher that validates the
+dedicated URL first, sets `DATABASE_URL` only after validation, and then starts
+the local Prisma 7 CLI. Once the database is confirmed as the local test
+database, apply checked-in migrations with:
+
+```powershell
+npm run test:db:migrate
+```
+
+This command is intentionally limited to `prisma migrate deploy`; it does not
+offer reset, drop, truncate, or `db push` operations. The Stage 1 migration
+requires an empty Entry table because it replaces the old embedding column. A
+newly created test database satisfies that condition; stop if it does not.
+
+Run the suites from `backend/`:
+
+```powershell
+npm test
+npm run test:integration
+npm run test:all
+```
+
+The integration harness starts Express on an ephemeral loopback port, creates
+synthetic users with unique `example.invalid` email addresses, signs access
+tokens with test-only secrets, and tracks IDs created by each test context.
+Cleanup is scoped to those IDs and synthetic user IDs, deletes dependent rows
+before parent rows, and never performs database-wide cleanup. Tests run with
+concurrency set to one initially. Connections and server listeners are closed
+by the shared cleanup helper.
+
+`backend/test/integration/entries.integration.test.js` exercises Entry create,
+list, detail, update, soft delete, ownership, validation, and authentication
+against PostgreSQL. It inspects persisted row state and uses a real pgvector
+value to verify that changing content clears an existing embedding. The test
+runner discovers `*.integration.test.js` files and runs them serially; helper
+cleanup is limited to tracked Entry IDs and the fresh synthetic test-user IDs.
+
+The update-transaction rollback case is intentionally not forced: reliably
+failing the embedding-clear step after the content update would require schema
+or trigger manipulation, or brittle connection-state assumptions. These
+integration scenarios have not been run until the dedicated test database is
+created, configured, and migrated. The preflight test alone only validates the
+approved local database name and host; it does not prove PostgreSQL
+connectivity. If the guard refuses a URL, correct the dedicated variable
+rather than bypassing the check. If connection or migration status fails,
+verify the local PostgreSQL service, database creation, pgvector availability,
+and test-role permissions without changing `MORA`.
