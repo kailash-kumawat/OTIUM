@@ -1,12 +1,14 @@
-import { useState } from "react";
 import "./App.css";
-import { Routes, Route } from "react-router";
-import Home from "./home/Home";
+import { Route, Routes } from "react-router";
+import Home, { ForgotPassword, SignIn, SignUp } from "./home/Home";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
+      <Route path="/signup" element={<SignUp />} />
+      <Route path="/signin" element={<SignIn />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
     </Routes>
   );
 }

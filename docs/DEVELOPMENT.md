@@ -1,5 +1,35 @@
 # Development Notes
 
+The founder-approved frontend visual direction and screen flow are recorded in
+[the OTIUM UI design baseline](design/otium-ui-flow/BASELINE.md), with local
+reference boards and a journey presentation in `docs/design/otium-ui-flow/`.
+These are design references only; the baseline identifies which depicted
+features are not yet supported by the backend.
+
+## Frontend authentication screens
+
+The frontend provides separate public routes for `/` (Welcome), `/signup`,
+`/signin`, and `/forgot-password`. Begin links to sign-up; account links connect
+sign-up and sign-in; password recovery is available from sign-in. Signup calls
+`POST /api/v1/users/register`, sign-in calls `POST /api/v1/users/login`, and
+password recovery calls `POST /api/v1/users/reset`. The browser includes
+credentials so the backend can set authentication cookies. The frontend API
+base defaults to `http://localhost:8000/api/v1`; set `VITE_API_BASE_URL` when
+the backend uses a different origin. Signup asks for a name because the
+registration API requires `name`, `email`, and `password`.
+
+The sign-in screen reports successful authentication but does not navigate to
+a signed-in home page because no frontend application dashboard route exists
+yet. The password reset link can be requested through the existing backend,
+but a frontend route for submitting a new password is not part of these
+authentication screens.
+
+Authentication layouts use dynamic viewport height and a wider desktop shell.
+Welcome artwork fills the main panel; sign-up, sign-in, and recovery pair the
+form with a shared botanical illustration on larger screens and stack the
+artwork above the form on narrower screens. Short viewports can scroll rather
+than clipping form controls.
+
 ## Entry database fields
 
 The Entry model stores a nullable pgvector `vector(1536)` embedding. Embeddings

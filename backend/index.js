@@ -1,5 +1,5 @@
 import { config } from "./src/config/env.config.js";
-import prisma from "./src/db/index.js";
+import { prisma } from "./src/db/index.js";
 import app from "./app.js";
 
 prisma
