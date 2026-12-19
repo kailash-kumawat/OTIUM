@@ -150,6 +150,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   text-shadow: 0 1px 10px rgb(250 246 237 / 60%);
 }
 
+.welcome-mobile-copy { display: none; }
+
 .eyebrow {
   margin: 0 0 11px;
   color: #77734f;
@@ -305,6 +307,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .ornament-bottom-right { right: 13px; bottom: 13px; border-right: 1px solid; border-bottom: 1px solid; }
 
 .auth-content { position: relative; z-index: 4; }
+.auth-mobile-switch { display: none; }
 .auth-card > .auth-content { width: min(100%, 470px); align-self: center; justify-self: center; }
 .auth-content > .eyebrow { margin-bottom: 8px; }
 .auth-content h1 { font-size: clamp(38px, 5vw, 48px); }
@@ -344,12 +347,100 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .forgot-row { display: flex; justify-content: flex-end; margin-top: -5px; font-size: 12px; }
 .form-submit { width: 100%; min-height: 45px; margin-top: 3px; }
 .auth-footer { position: relative; z-index: 4; margin: 19px 0 0; color: #736b5f; font-size: 12px; text-align: center; }
+.signup-footer-mobile { display: none; }
 .signin-footer { font: italic 14px / 1.4 var(--serif); }
 .form-message { margin: 0; border-radius: 6px; padding: 9px 11px; font-size: 12px; line-height: 1.45; }
 .error-message { color: #813e32; background: #f4e6de; }
 .success-message { color: #42533c; background: #e8eddf; }
 
-.recovery-card .auth-subtitle { max-width: 350px; }
+.forgot-password-page .recovery-card {
+  width: min(100%, 380px);
+  min-height: 300px;
+  display: block;
+  padding: 22px 31px 58px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #faf5eb, #f6eddd 75%, #faf5eb);
+  box-shadow: 0 9px 24px rgb(68 52 31 / 10%), inset 0 0 0 3px rgb(255 255 255 / 55%);
+}
+
+.recovery-card .auth-art-panel,
+.recovery-card .ornament-corner { display: none; }
+
+.recovery-card::before {
+  inset: 5px;
+  border-color: rgb(177 147 105 / 45%);
+  border-radius: 15px;
+}
+
+.recovery-card::after {
+  content: "";
+  height: 55px;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  background-image:
+    linear-gradient(180deg, #f7f0e3 0%, rgb(247 240 227 / 18%) 46%, transparent 100%),
+    url("/images/otium-botanical-landscape.png");
+  background-position: center, center 100%;
+  background-size: 100% 100%, cover;
+  pointer-events: none;
+}
+
+.recovery-card > .auth-content {
+  width: 100%;
+  max-width: none;
+  align-self: auto;
+  justify-self: auto;
+  text-align: center;
+}
+
+.recovery-sprig {
+  width: 58px;
+  height: 34px;
+  display: block;
+  margin: 0 auto 4px;
+  color: #77784c;
+}
+
+.recovery-card .auth-content h1 { font-size: 30px; line-height: 1.15; }
+.recovery-card .auth-subtitle { max-width: 300px; margin: 6px auto 17px; }
+.recovery-card .auth-form { gap: 12px; }
+.recovery-card .recovery-field { gap: 0; }
+.recovery-label {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.recovery-input-wrap { position: relative; }
+.recovery-input-wrap > svg {
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  z-index: 1;
+  color: #6d654f;
+  transform: translateY(-50%);
+}
+
+.recovery-input-wrap input {
+  min-height: 36px;
+  border-radius: 11px;
+  padding-left: 43px;
+  background: rgb(255 253 248 / 78%);
+  font-family: var(--serif);
+}
+
+.recovery-card .form-submit { min-height: 38px; margin-top: 7px; border-radius: 11px; }
+.recovery-return { width: fit-content; margin: 12px auto 0; font-size: 12px; }
+.recovery-return a { color: #525b38; text-underline-offset: 3px; }
 
 .page-footer {
   flex: 0 0 auto;
@@ -377,6 +468,151 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .auth-subtitle { font-size: 15px; }
 }
 
+@media (max-width: 640px) {
+  .welcome-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  .welcome-page .auth-shell {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    position: relative;
+  }
+
+  .welcome-page .brand-lockup {
+    position: absolute;
+    top: 22px;
+    left: 25px;
+    z-index: 4;
+    align-items: flex-start;
+    margin: 0;
+    text-align: left;
+  }
+
+  .welcome-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+    flex: 1 0 100dvh;
+    place-items: stretch;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .welcome-panel::before { inset: 10px; border-radius: 5px; }
+  .welcome-panel::after {
+    background: linear-gradient(180deg, rgb(248 242 229 / 5%) 8%, rgb(248 242 229 / 10%) 48%, transparent 78%);
+  }
+
+  .welcome-copy {
+    width: 100%;
+    height: 100%;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+    padding: clamp(135px, 22vh, 205px) 27px 112px;
+    text-align: left;
+  }
+
+  .welcome-copy h1 { font-size: clamp(46px, 13vw, 60px); }
+  .welcome-support { max-width: 260px; }
+  .welcome-description { max-width: 280px; margin: 0; }
+  .welcome-copy .begin-button { position: absolute; bottom: 78px; left: 27px; margin: 0; }
+  .welcome-returning { right: 27px; bottom: 33px; left: auto; text-align: right; }
+  .welcome-page .page-footer { display: none; }
+
+  .auth-page.signup-page,
+  .auth-page.signin-page {
+    padding: 19px 24px 25px;
+    background:
+      linear-gradient(rgb(248 244 236 / 38%), rgb(248 244 236 / 38%)),
+      url("/images/otium-botanical-landscape-mobile.png") center / cover no-repeat;
+  }
+
+  .signup-page .auth-shell,
+  .signin-page .auth-shell { min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); }
+
+  .signup-page .brand-lockup,
+  .signin-page .brand-lockup {
+    align-self: flex-start;
+    align-items: flex-start;
+    margin: 0 0 clamp(20px, 5vh, 38px) 2px;
+    text-align: left;
+  }
+
+  .signup-card,
+  .signin-card {
+    width: min(100%, 480px);
+    display: block;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .signup-card::before,
+  .signin-card::before,
+  .signup-card .ornament-corner,
+  .signin-card .ornament-corner { display: none; }
+
+  .signup-card > .auth-content,
+  .signin-card > .auth-content {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+    padding: 0;
+  }
+
+  .auth-mobile-switch {
+    display: flex;
+    gap: 10px;
+    margin: 0 0 clamp(30px, 7vh, 54px);
+  }
+
+  .auth-mobile-switch a {
+    min-width: 118px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #b8a988;
+    border-radius: 999px;
+    padding: 0 20px;
+    color: #4b453b;
+    background: rgb(251 247 239 / 75%);
+    font: 16px / 1 var(--serif);
+    text-decoration: none;
+  }
+
+  .auth-mobile-switch a[aria-current="page"] {
+    border-color: var(--olive);
+    color: #fffdf6;
+    background: var(--olive);
+  }
+
+  .signup-page .auth-content > .eyebrow,
+  .signin-page .auth-content > .eyebrow { margin-bottom: 8px; }
+  .signup-page .auth-content h1,
+  .signin-page .auth-content h1 { font-size: 42px; }
+  .signup-page .auth-subtitle,
+  .signin-page .auth-subtitle { margin-bottom: 24px; }
+  .signup-page .auth-form,
+  .signin-page .auth-form { gap: 18px; }
+  .signup-page .field-group input,
+  .signin-page .field-group input { min-height: 50px; }
+  .signup-page .form-submit,
+  .signin-page .form-submit { min-height: 54px; border-radius: 999px; font-size: 17px; }
+  .signup-page .auth-footer { margin-top: 24px; }
+  .signin-page .auth-footer { margin-top: 28px; }
+}
+
 @media (max-width: 940px) {
   .auth-card {
     min-height: 0;
@@ -391,6 +627,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 @media (max-width: 640px) {
   .auth-card { gap: 18px; padding: 18px 20px 26px; }
   .auth-art-panel { min-height: clamp(130px, 22vh, 190px); }
+
+  .signup-card,
+  .signin-card { padding: 0; }
 }
 
 @media (max-width: 360px) {
@@ -398,6 +637,141 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .auth-card { padding-right: 21px; padding-left: 21px; }
   .welcome-panel { min-height: max(420px, calc(100dvh - 112px)); }
   .welcome-returning { font-size: 11px; }
+}
+
+@media (max-width: 640px) {
+  .welcome-page .brand-lockup {
+    top: 38px;
+    left: 31px;
+  }
+
+  .welcome-page .brand-tagline,
+  .signup-page .brand-tagline { display: none; }
+
+  .welcome-page .brand-lockup::after,
+  .signup-page .brand-lockup::after {
+    width: 160px;
+    margin-top: 12px;
+    border-top: 1px solid rgb(96 75 48 / 50%);
+    content: "";
+  }
+
+  .welcome-panel {
+    border: 1px solid #c4ad86;
+    border-radius: 17px;
+  }
+
+  .welcome-panel::before { inset: 4px; border-radius: 13px; }
+  .welcome-copy { display: none; }
+
+  .welcome-mobile-copy {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(172px, 22vh, 205px) 29px 118px;
+    text-align: left;
+    text-shadow: 0 1px 8px rgb(250 246 237 / 60%);
+  }
+
+  .welcome-mobile-copy h1 {
+    margin: 0;
+    color: #382616;
+    font: 400 clamp(42px, 12.5vw, 48px) / 1.17 var(--serif);
+    letter-spacing: -.035em;
+  }
+
+  .welcome-mobile-copy p {
+    margin: 16px 0 0;
+    color: #37291e;
+    font: italic clamp(19px, 5.6vw, 22px) / 1.35 var(--serif);
+  }
+
+  .welcome-mobile-copy .begin-button {
+    min-width: min(225px, calc(100vw - 100px));
+    min-height: 54px;
+    position: absolute;
+    bottom: 62px;
+    left: 50%;
+    margin: 0;
+    border-radius: 999px;
+    font-size: 23px;
+    transform: translateX(-50%);
+  }
+
+  .welcome-returning { display: none; }
+
+  .auth-page.signup-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 2px;
+    background: #d6c4a4;
+  }
+
+  .signup-page .auth-shell {
+    width: 100%;
+    min-height: calc(100vh - 4px);
+    min-height: calc(100dvh - 4px);
+    margin: 0 auto;
+    padding: 34px 29px 30px;
+    border: 1px solid #c2a77e;
+    border-radius: 18px;
+    background: url("/images/otium-signup-mobile.png") center / cover no-repeat;
+  }
+
+  .signup-page .brand-lockup {
+    margin: 0 0 clamp(72px, 11vh, 92px) 3px;
+  }
+
+  .signup-page .auth-mobile-switch {
+    gap: 16px;
+    margin-bottom: clamp(46px, 7vh, 62px);
+  }
+
+  .signup-page .auth-mobile-switch a {
+    min-width: 0;
+    width: 50%;
+    min-height: 43px;
+    font-size: 18px;
+  }
+
+  .signup-page .auth-form { gap: clamp(20px, 3.5vh, 28px); }
+  .signup-page .field-group label {
+    color: #342d25;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .signup-page .field-group input {
+    min-height: 50px;
+    border-color: #a99a81;
+    border-radius: 12px;
+    padding-inline: 15px;
+    background: rgb(255 253 248 / 52%);
+    font-size: 15px;
+  }
+
+  .signup-page .password-control input { padding-right: 63px; }
+  .signup-page .password-toggle { top: 8px; right: 8px; }
+  .signup-page .form-submit {
+    min-height: 52px;
+    margin-top: 4px;
+    border-radius: 999px;
+    font-size: 20px;
+  }
+
+  .signup-page .auth-footer { margin-top: 27px; }
+  .signup-footer-desktop { display: none; }
+  .signup-footer-mobile { display: flex; flex-direction: column; align-items: center; gap: 17px; }
+  .signup-divider { width: 100%; display: flex; align-items: center; gap: 12px; color: #44392d; font: italic 16px / 1 var(--serif); }
+  .signup-divider::before,
+  .signup-divider::after { flex: 1; border-top: 1px solid rgb(106 89 66 / 45%); content: ""; }
+  .signup-footer-mobile > a { color: #443c2f; font: 19px / 1.2 var(--serif); text-decoration-color: #82764d; text-underline-offset: 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

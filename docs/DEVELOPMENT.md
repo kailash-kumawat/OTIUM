@@ -25,10 +25,13 @@ but a frontend route for submitting a new password is not part of these
 authentication screens.
 
 Authentication layouts use dynamic viewport height and a wider desktop shell.
-Welcome artwork fills the main panel; sign-up, sign-in, and recovery pair the
-form with a shared botanical illustration on larger screens and stack the
-artwork above the form on narrower screens. Short viewports can scroll rather
-than clipping form controls.
+Welcome artwork fills the main panel. Desktop sign-up, sign-in, and recovery
+pair forms with botanical illustrations. Mobile Welcome uses a full-screen
+illustrated composition; mobile sign-up uses the approved parchment background,
+botanical framing, and account switch while preserving the backend-required
+name field. Sign-in has its own mobile layout. Forgot Password uses a compact
+framed card with a centered botanical sprig and landscape footer. Short
+viewports can scroll rather than clipping form controls.
 
 ## Entry database fields
 
