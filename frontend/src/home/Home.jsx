@@ -102,9 +102,17 @@ export function Welcome() {
           </Link>
         </div>
         <div className="welcome-mobile-copy">
-          <h1>Leisure —<br />A calmer mind.</h1>
-          <p>A little space to notice<br />what matters.</p>
-          <Link className="primary-button begin-button" to="/signup">Begin</Link>
+          <h1>
+            Leisure —<br />A calmer mind.
+          </h1>
+          <p>
+            A little space to notice
+            <br />
+            what matters.
+          </p>
+          <Link className="primary-button begin-button" to="/signup">
+            Begin
+          </Link>
         </div>
         <p className="welcome-returning">
           Already have a space? <Link to="/signin">Sign in</Link>
@@ -156,7 +164,9 @@ export function SignUp() {
       <FormCard className="signup-card">
         <div className="auth-content">
           <nav aria-label="Account access" className="auth-mobile-switch">
-            <Link aria-current="page" to="/signup">Sign up</Link>
+            <Link aria-current="page" to="/signup">
+              Sign up
+            </Link>
             <Link to="/signin">Sign in</Link>
           </nav>
           <p className="eyebrow">A thoughtful beginning</p>
@@ -218,9 +228,13 @@ export function SignUp() {
             </button>
           </form>
           <p className="auth-footer signup-footer">
-            <span className="signup-footer-desktop">Already have an account? <Link to="/signin">Sign in</Link></span>
+            <span className="signup-footer-desktop">
+              Already have an account? <Link to="/signin">Sign in</Link>
+            </span>
             <span className="signup-footer-mobile">
-              <span aria-hidden="true" className="signup-divider"><span>or</span></span>
+              <span aria-hidden="true" className="signup-divider">
+                <span>or</span>
+              </span>
               <Link to="/signin">Sign in</Link>
             </span>
           </p>
@@ -259,7 +273,9 @@ export function SignIn() {
         <div className="auth-content">
           <nav aria-label="Account access" className="auth-mobile-switch">
             <Link to="/signup">Sign up</Link>
-            <Link aria-current="page" to="/signin">Sign in</Link>
+            <Link aria-current="page" to="/signin">
+              Sign in
+            </Link>
           </nav>
           <p className="eyebrow">Welcome back</p>
           <h1>Sign in</h1>
@@ -353,12 +369,31 @@ export function ForgotPassword() {
             fill="none"
             viewBox="0 0 96 48"
           >
-            <path d="M8 41C31 33 53 20 87 6" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M31 32C18 33 10 28 7 18c12-1 21 4 24 14Z" fill="currentColor" />
-            <path d="M45 25C41 14 45 6 56 1c5 10 2 19-11 24Z" fill="currentColor" />
-            <path d="M53 22C42 19 37 12 38 2c11 3 17 9 15 20Z" fill="currentColor" />
-            <path d="M62 17C64 7 71 2 83 3c-1 11-8 16-21 14Z" fill="currentColor" />
-            <path d="M21 37C12 41 5 40 0 34c8-5 15-4 21 3Z" fill="currentColor" />
+            <path
+              d="M8 41C31 33 53 20 87 6"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M31 32C18 33 10 28 7 18c12-1 21 4 24 14Z"
+              fill="currentColor"
+            />
+            <path
+              d="M45 25C41 14 45 6 56 1c5 10 2 19-11 24Z"
+              fill="currentColor"
+            />
+            <path
+              d="M53 22C42 19 37 12 38 2c11 3 17 9 15 20Z"
+              fill="currentColor"
+            />
+            <path
+              d="M62 17C64 7 71 2 83 3c-1 11-8 16-21 14Z"
+              fill="currentColor"
+            />
+            <path
+              d="M21 37C12 41 5 40 0 34c8-5 15-4 21 3Z"
+              fill="currentColor"
+            />
           </svg>
           <h1>Forgot password</h1>
           <p className="auth-subtitle">
@@ -371,18 +406,30 @@ export function ForgotPassword() {
               </label>
               <div className="recovery-input-wrap">
                 <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
-                  <rect height="15" rx="1.5" stroke="currentColor" strokeWidth="1.5" width="20" x="2" y="4.5" />
-                  <path d="m3 6 9 7 9-7" stroke="currentColor" strokeWidth="1.5" />
+                  <rect
+                    height="15"
+                    rx="1.5"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    width="20"
+                    x="2"
+                    y="4.5"
+                  />
+                  <path
+                    d="m3 6 9 7 9-7"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  />
                 </svg>
-              <input
-                autoComplete="email"
-                id="recovery-email"
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Email address"
-                required
-                type="email"
-                value={email}
-              />
+                <input
+                  autoComplete="email"
+                  id="recovery-email"
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="Email address"
+                  required
+                  type="email"
+                  value={email}
+                />
               </div>
             </div>
             {state.error && (
@@ -405,7 +452,9 @@ export function ForgotPassword() {
           </form>
         </div>
       </FormCard>
-      <p className="recovery-return"><Link to="/signin">Return to sign in</Link></p>
+      <p className="recovery-return">
+        <Link to="/signin">Return to sign in</Link>
+      </p>
     </AuthFrame>
   );
 }
