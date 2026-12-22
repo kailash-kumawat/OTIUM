@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { login } from "../../lib/authApi";
+import { login } from "../../services/authService";
 import PasswordField from "../../components/ui/PasswordField";
 import AuthLayout from "../../layouts/AuthLayout";
 import AuthCard from "../../components/auth/AuthCard";

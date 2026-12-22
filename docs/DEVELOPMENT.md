@@ -13,9 +13,11 @@ The frontend provides separate public routes for `/` (Welcome), `/signup`,
 sign-up and sign-in; password recovery is available from sign-in. Signup calls
 `POST /api/v1/users/register`, sign-in calls `POST /api/v1/users/login`, and
 password recovery calls `POST /api/v1/users/reset`. The browser includes
-credentials so the backend can set authentication cookies. The frontend API
-base defaults to `http://localhost:8000/api/v1`; set `VITE_API_BASE_URL` when
-the backend uses a different origin. Signup asks for a name because the
+credentials so the backend can set authentication cookies. The public
+`frontend/.env.development` supplies the local API address. Override
+`VITE_API_BASE_URL` for a different backend. Without a configured URL, builds
+use the same-origin `/api/v1` path, which must be routed to the backend.
+Signup asks for a name because the
 registration API requires `name`, `email`, and `password`.
 
 The sign-in screen reports successful authentication but does not navigate to
@@ -40,10 +42,17 @@ The signed-in home, editor, and entry history screens do not have frontend route
 
 Authentication screens live in `frontend/src/pages/auth/` and are routed directly
 from `App.jsx`. They share `AuthLayout`, `AuthCard`, form controls and feedback.
-`useAuthSubmission` handles request status, and `lib/authApi.js` provides the
-existing registration, login and password recovery calls. The page components
+`useAuthSubmission` handles request status, and `services/authService.js`
+provides the authentication calls through the shared Axios client in
+`services/api.js`. The page components
 retain their own form fields and success messages. No reset submission page
 exists yet.
+
+The client sends cookies with requests. The service also exposes the backend
+logout, refresh and reset submission endpoints for future screens. Refresh
+is explicit and rotates the backend session cookies. There is no automatic
+refresh or retry interceptor. Run `npm test` from `frontend/` for the
+authentication client tests using an Axios adapter.
 
 ## Entry database fields
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { requestPasswordReset } from "../../lib/authApi";
+import { requestPasswordReset } from "../../services/authService";
 import AuthLayout from "../../layouts/AuthLayout";
 import AuthCard from "../../components/auth/AuthCard";
 import AuthFeedback from "../../components/auth/AuthFeedback";
