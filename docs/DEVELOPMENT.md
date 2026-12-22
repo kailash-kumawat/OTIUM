@@ -33,6 +33,18 @@ name field. Sign-in has its own mobile layout. Forgot Password uses a compact
 framed card with a centered botanical sprig and landscape footer. Short
 viewports can scroll rather than clipping form controls.
 
+On mobile, the page boundaries are square and extend to the viewport edges.
+Internal form controls and the password recovery card retain their own rounded
+corners. Rendered examples are available in [mobile screenshots](design/mobile-screenshots/).
+The signed-in home, editor, and entry history screens do not have frontend routes yet.
+
+Authentication screens live in `frontend/src/pages/auth/` and are routed directly
+from `App.jsx`. They share `AuthLayout`, `AuthCard`, form controls and feedback.
+`useAuthSubmission` handles request status, and `lib/authApi.js` provides the
+existing registration, login and password recovery calls. The page components
+retain their own form fields and success messages. No reset submission page
+exists yet.
+
 ## Entry database fields
 
 The Entry model stores a nullable pgvector `vector(1536)` embedding. Embeddings

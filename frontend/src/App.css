@@ -452,10 +452,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .auth-page { padding: 19px 16px 24px; }
+  html, body { min-width: 0; }
+  #root { min-height: 100vh; min-height: 100dvh; }
+  .auth-page { padding: 19px 16px 24px; overflow: visible; }
   .brand-lockup { margin-bottom: 17px; }
   .auth-shell { min-height: calc(100vh - 43px); min-height: calc(100dvh - 43px); }
-  .welcome-panel { min-height: max(440px, calc(100dvh - 112px)); border-radius: 14px; }
+  .welcome-panel { min-height: max(440px, calc(100dvh - 112px)); }
   .welcome-illustration { object-position: center; }
   .welcome-copy { width: min(100% - 20px, 430px); margin-top: -38px; padding-inline: 8px; }
   .welcome-copy h1 { font-size: clamp(44px, 13vw, 60px); }
@@ -502,7 +504,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     box-shadow: none;
   }
 
-  .welcome-panel::before { inset: 10px; border-radius: 5px; }
+  .welcome-panel::before { display: none; }
   .welcome-panel::after {
     background: linear-gradient(180deg, rgb(248 242 229 / 5%) 8%, rgb(248 242 229 / 10%) 48%, transparent 78%);
   }
@@ -657,11 +659,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
 
   .welcome-panel {
-    border: 1px solid #c4ad86;
-    border-radius: 17px;
+    border: 0;
+    border-radius: 0;
   }
 
-  .welcome-panel::before { inset: 4px; border-radius: 13px; }
+  .welcome-panel::before { display: none; }
   .welcome-copy { display: none; }
 
   .welcome-mobile-copy {
@@ -707,18 +709,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .auth-page.signup-page {
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 2px;
-    background: #d6c4a4;
+    padding: 0;
+    background: var(--paper);
   }
 
   .signup-page .auth-shell {
     width: 100%;
-    min-height: calc(100vh - 4px);
-    min-height: calc(100dvh - 4px);
+    min-height: 100vh;
+    min-height: 100dvh;
     margin: 0 auto;
-    padding: 34px 29px 30px;
-    border: 1px solid #c2a77e;
-    border-radius: 18px;
+    padding: 35px 30px 31px;
+    border: 0;
+    border-radius: 0;
     background: url("/images/otium-signup-mobile.png") center / cover no-repeat;
   }
 

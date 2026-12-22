@@ -26,3 +26,8 @@ export async function requestAuth(path, payload) {
 
   return result;
 }
+
+export const register = (payload) => requestAuth("/users/register", payload);
+export const login = (payload) => requestAuth("/users/login", payload);
+export const requestPasswordReset = (email) =>
+  requestAuth("/users/reset", { email });
