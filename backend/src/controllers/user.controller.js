@@ -1,15 +1,20 @@
 import { ApiError, ApiResponse, asyncHandler } from "../utils/index.js";
 import * as userService from "../services/user.service.js";
+import { requireEmail, requireNewPassword } from "../utils/authValidation.js";
+import { getClearAuthCookieOptions } from "../utils/authCookieOptions.js";
+import { config } from "../config/env.config.js";
 
 export const createUser = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password } = req.body ?? {};
 
-  if ([name, email, password].some((field) => !field || field.trim === "")) {
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 120) {
     throw new ApiError(400, "All fields are required");
   }
+  requireEmail(email);
+  requireNewPassword(password);
 
   const createdUser = await userService.createUser({
-    name,
+    name: name.trim(),
     email,
     password,
   });
@@ -20,8 +25,8 @@ export const createUser = asyncHandler(async (req, res) => {
 });
 
 export const logInUser = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
+  const { email, password } = req.body ?? {};
+  if (typeof email !== "string" || !email || typeof password !== "string" || !password) {
     throw new ApiError(400, "All fields are required");
   }
 
@@ -99,11 +104,8 @@ export const updateUserPassword = asyncHandler(async (req, res) => {
 });
 
 export const resetPasswordLink = asyncHandler(async (req, res) => {
-  const { email } = req.body;
-
-  if (!email) {
-    throw new ApiError(400, "Email is required");
-  }
+  const { email } = req.body ?? {};
+  requireEmail(email);
 
   await userService.resetPasswordLink(email);
   return res
@@ -114,9 +116,16 @@ export const resetPasswordLink = asyncHandler(async (req, res) => {
 });
 
 export const resetPassword = asyncHandler(async (req, res) => {
-  const { token, email, newPassword } = req.body;
+  const { token, email, newPassword } = req.body ?? {};
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/i.test(token)) {
+    throw new ApiError(400, "Invalid or expired reset link");
+  }
+  requireEmail(email);
+  requireNewPassword(newPassword);
   await userService.resetPassword(token, email, newPassword);
   return res
     .status(200)
+    .clearCookie("accessToken", getClearAuthCookieOptions(config.nodeEnv))
+    .clearCookie("refreshToken", getClearAuthCookieOptions(config.nodeEnv))
     .json(new ApiResponse(200, {}, "Password reset successfully"));
 });

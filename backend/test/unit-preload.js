@@ -3,6 +3,7 @@
 process.env.DATABASE_URL =
   "postgresql://unit:unit@127.0.0.1:5432/otium_unit_mocked";
 process.env.CORS_ORIGIN = "http://127.0.0.1:5173";
+process.env.FRONTEND_URL = "http://127.0.0.1:5173";
 process.env.ACCESS_TOKEN_SECRET = "otium-unit-access-secret";
 process.env.ACCESS_TOKEN_EXPIRY = "15m";
 process.env.REFRESH_TOKEN_SECRET = "otium-unit-refresh-secret";

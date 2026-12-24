@@ -20,11 +20,13 @@ use the same-origin `/api/v1` path, which must be routed to the backend.
 Signup asks for a name because the
 registration API requires `name`, `email`, and `password`.
 
-The sign-in screen reports successful authentication but does not navigate to
-a signed-in home page because no frontend application dashboard route exists
-yet. The password reset link can be requested through the existing backend,
-but a frontend route for submitting a new password is not part of these
-authentication screens.
+Signup returns to sign-in without creating a session. Sign-in opens the
+protected `/workspace` session landing page. The workspace editor and history
+are still unimplemented. On page load the app checks `/users/profile`, attempts
+one cookie refresh after a 401, and restores the user if successful. The
+landing page supports sign-out. Reset links open `/reset-password` with the
+token and email supplied by the backend. The page removes the query string
+after reading it and submits the new password with confirmation.
 
 Authentication layouts use dynamic viewport height and a wider desktop shell.
 Welcome artwork fills the main panel. Desktop sign-up, sign-in, and recovery
@@ -38,21 +40,45 @@ viewports can scroll rather than clipping form controls.
 On mobile, the page boundaries are square and extend to the viewport edges.
 Internal form controls and the password recovery card retain their own rounded
 corners. Rendered examples are available in [mobile screenshots](design/mobile-screenshots/).
-The signed-in home, editor, and entry history screens do not have frontend routes yet.
+The full signed-in Home, editor and entry history screens remain planned.
 
 Authentication screens live in `frontend/src/pages/auth/` and are routed directly
 from `App.jsx`. They share `AuthLayout`, `AuthCard`, form controls and feedback.
 `useAuthSubmission` handles request status, and `services/authService.js`
 provides the authentication calls through the shared Axios client in
 `services/api.js`. The page components
-retain their own form fields and success messages. No reset submission page
-exists yet.
+retain their own form fields and success messages. The auth provider stores
+only the current user in memory. Tokens stay in HTTP-only cookies.
 
 The client sends cookies with requests. The service also exposes the backend
 logout, refresh and reset submission endpoints for future screens. Refresh
 is explicit and rotates the backend session cookies. There is no automatic
-refresh or retry interceptor. Run `npm test` from `frontend/` for the
-authentication client tests using an Axios adapter.
+refresh or retry interceptor. Session restoration shares an in-flight refresh
+within the page. Run `npm test` from `frontend/` for the authentication client
+and session tests using an Axios adapter.
+
+### Authentication configuration and checks
+
+Set `CORS_ORIGIN` to the exact frontend origin, without a trailing slash.
+`FRONTEND_URL` optionally sets the origin used in password reset emails and
+defaults to `CORS_ORIGIN`. Production reset links require HTTPS. The frontend
+uses `VITE_API_BASE_URL` when configured. The backend also requires
+`DATABASE_URL`, `NODE_ENV`, access and refresh token secrets and expiries,
+EmailJS service, template, public and private key variables, and
+`TERMS_VERSION` and `PRIVACY_VERSION`. Keep secret values out of version control.
+Configure the EmailJS template to use `reset_password_link`.
+
+The new consent migration allows `Consent.revoked_at` to be null, which signup
+requires for an active consent record. Review and apply the migration to the
+intended database before live testing. Generate the Prisma client after schema
+changes. The HTTP lifecycle test uses in-memory Prisma and a mocked email
+provider and does not verify PostgreSQL or actual email delivery.
+
+Cookie-authenticated mutations require a matching Origin header. Browser
+requests include credentials. Refresh tokens have a unique JWT ID so rotation
+cannot reuse a token issued in the same second. Revoking a session prevents
+refresh. Already issued access JWTs remain valid until their expiry if copied
+outside the browser, because access verification does not check session IDs.
 
 ## Entry database fields
 
@@ -98,6 +124,10 @@ Express errors are handled after API routes and serialized with `data`,
 preserved, while unexpected errors use a generic 500 response. Run the focused
 mocked backend suite from `backend/` with `npm test` (Node's built-in test
 runner; no additional test dependency is required).
+For unexpected 500 errors, `NODE_ENV=development` also logs the request method,
+path, and server-side error in the backend terminal. The client still receives
+only the generic 500 response. Check this terminal when signup or another API
+request fails.
 
 Signup maps Prisma `P2002` unique-constraint errors raised during its transaction
 to the existing `409 User already exists` API error. Other transaction failures

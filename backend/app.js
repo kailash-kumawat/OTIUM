@@ -3,6 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { config } from "./src/config/env.config.js";
 import { errorHandler } from "./src/middlewares/error.middleware.js";
+import { verifyRequestOrigin } from "./src/middlewares/origin.middleware.js";
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use(
 );
 
 app.use(cookieParser());
+app.use(verifyRequestOrigin);
 app.use(express.static("public"));
 
 import { entryRoutes, userRoutes } from "./src/routes/index.js";

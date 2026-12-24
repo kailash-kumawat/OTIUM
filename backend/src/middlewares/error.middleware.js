@@ -18,6 +18,13 @@ export const errorHandler = (err, req, res, next) => {
       : isInvalidJson
         ? 400
       : 500;
+  if (process.env.NODE_ENV === "development" && statusCode >= 500) {
+    console.error("Unhandled OTIUM request error", {
+      method: req.method,
+      path: req.originalUrl,
+      error: err,
+    });
+  }
   const message = isApiError
     ? err.message
     : isPayloadTooLarge

@@ -4,15 +4,27 @@ import Welcome from "./pages/auth/Welcome";
 import SignUp from "./pages/auth/SignUp";
 import SignIn from "./pages/auth/SignIn";
 import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
+import Workspace from "./pages/workspace/Workspace";
+import AuthProvider from "./auth/AuthProvider";
+import { GuestRoute, ProtectedRoute } from "./auth/RouteGuards";
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Welcome />} />
-      <Route path="/signup" element={<SignUp />} />
-      <Route path="/signin" element={<SignIn />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route element={<GuestRoute />}>
+          <Route path="/" element={<Welcome />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/signin" element={<SignIn />} />
+        </Route>
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/workspace" element={<Workspace />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }
 

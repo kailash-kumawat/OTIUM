@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import { login } from "../../services/authService";
+import { Link, useLocation, useNavigate } from "react-router";
+import { useAuth } from "../../auth/AuthContext";
 import PasswordField from "../../components/ui/PasswordField";
 import AuthLayout from "../../layouts/AuthLayout";
 import AuthCard from "../../components/auth/AuthCard";
@@ -12,16 +12,20 @@ import useAuthSubmission from "../../hooks/useAuthSubmission";
 const emptyCredentials = { email: "", password: "" };
 
 export default function SignIn() {
-  const [form, setForm] = useState(emptyCredentials);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { signIn } = useAuth();
+  const [form, setForm] = useState({ ...emptyCredentials, email: location.state?.email || "" });
   const { loading, error, success, submit } = useAuthSubmission();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     await submit(
-      () => login({ email: form.email.trim(), password: form.password }),
+      () => signIn({ email: form.email.trim(), password: form.password }),
       () => {
-        setForm({ ...emptyCredentials });
-        return "You’re signed in.";
+        const destination = location.state?.from;
+        navigate(typeof destination === "string" && /^\/workspace(?:[/?#]|$)/.test(destination) ? destination : "/workspace", { replace: true });
+        return "";
       },
     );
   };
@@ -63,7 +67,7 @@ export default function SignIn() {
             <div className="forgot-row">
               <Link to="/forgot-password">Forgot password?</Link>
             </div>
-            <AuthFeedback error={error} success={success} />
+          <AuthFeedback error={error} success={success || location.state?.message} />
             <PrimaryButton
               className="form-submit"
               disabled={loading}

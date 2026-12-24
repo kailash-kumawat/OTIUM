@@ -24,10 +24,24 @@ for (const env of requiredEnv) {
   }
 }
 
+const frontendUrl = process.env.FRONTEND_URL || process.env.CORS_ORIGIN;
+let parsedFrontendUrl;
+try {
+  parsedFrontendUrl = new URL(frontendUrl);
+} catch {
+  throw new Error("FRONTEND_URL or CORS_ORIGIN must be a valid frontend URL");
+}
+if (!["http:", "https:"].includes(parsedFrontendUrl.protocol) ||
+    parsedFrontendUrl.username || parsedFrontendUrl.password ||
+    (process.env.NODE_ENV === "production" && parsedFrontendUrl.protocol !== "https:")) {
+  throw new Error("Frontend URL must use HTTP or HTTPS, and HTTPS in production");
+}
+
 export const config = {
   port: process.env.PORT || 8000,
   dbUrl: process.env.DATABASE_URL,
   corsOrigin: process.env.CORS_ORIGIN,
+  frontendUrl: parsedFrontendUrl.origin,
 
   accessTokenSecret: process.env.ACCESS_TOKEN_SECRET,
   accessTokenExpiry: process.env.ACCESS_TOKEN_EXPIRY || "15m",

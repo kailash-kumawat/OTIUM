@@ -31,7 +31,7 @@ export const generateAccessAndRefreshTokens = (user) => {
       id: user.id,
     },
     config.refreshTokenSecret,
-    { expiresIn: config.refreshTokenExpiry },
+    { expiresIn: config.refreshTokenExpiry, jwtid: crypto.randomUUID() },
   );
 
   return { accessToken, refreshToken };

@@ -148,6 +148,7 @@ export const getUser = async (userId) => {
       id: userId,
     },
     select: {
+      id: true,
       name: true,
       email: true,
       preference: true,
@@ -209,8 +210,8 @@ export const updateUserPassword = async (
 };
 
 export const resetPasswordLink = async (email) => {
-  const user = await prisma.user.findUnique({
-    where: { email },
+  const user = await prisma.user.findFirst({
+    where: { email, deleted_at: null },
   });
 
   if (!user) {
@@ -228,12 +229,14 @@ export const resetPasswordLink = async (email) => {
     },
   });
 
-  const resetLink = `${config.frontendUrl}/reset-password?token=${rawToken}&email=${user.email}`;
-  await sendPasswordResetEmail(user.email, resetLink);
+  const resetLink = new URL("/reset-password", config.frontendUrl);
+  resetLink.searchParams.set("token", rawToken);
+  resetLink.searchParams.set("email", user.email);
+  await sendPasswordResetEmail(user.email, resetLink.toString());
 };
 
 export const resetPassword = async (token, email, newPassword) => {
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = await prisma.user.findFirst({ where: { email, deleted_at: null } });
   if (!user) {
     throw new ApiError(400, "Invalid or expired reset link");
   }
@@ -255,19 +258,22 @@ export const resetPassword = async (token, email, newPassword) => {
 
   const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-  await prisma.$transaction([
-    prisma.user.update({
+  await prisma.$transaction(async (tx) => {
+    const usedAt = new Date();
+    const consumed = await tx.passwordReset.updateMany({
+      where: { id: resetRecord.id, used_at: null, expires_at: { gt: usedAt } },
+      data: { used_at: usedAt },
+    });
+    if (consumed.count !== 1) {
+      throw new ApiError(400, "Invalid or expired reset link");
+    }
+    await tx.user.update({
       where: { id: user.id },
       data: { password: hashedPassword },
-    }),
-    prisma.passwordReset.update({
-      where: { id: resetRecord.id },
-      data: { used_at: new Date() },
-    }),
-
-    prisma.session.updateMany({
+    });
+    await tx.session.updateMany({
       where: { userId: user.id, revoked_at: null },
-      data: { revoked_at: new Date() },
-    }),
-  ]);
+      data: { revoked_at: usedAt },
+    });
+  });
 };

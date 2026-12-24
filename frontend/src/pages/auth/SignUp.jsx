@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { register } from "../../services/authService";
 import PasswordField from "../../components/ui/PasswordField";
 import AuthLayout from "../../layouts/AuthLayout";
@@ -8,10 +8,12 @@ import AuthFeedback from "../../components/auth/AuthFeedback";
 import PrimaryButton from "../../components/ui/PrimaryButton";
 import TextField from "../../components/ui/TextField";
 import useAuthSubmission from "../../hooks/useAuthSubmission";
+import { newPasswordError } from "../../auth/validation";
 
 const emptyCredentials = { email: "", password: "" };
 
 export default function SignUp() {
+  const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", ...emptyCredentials });
   const { loading, error, success, showError, submit } = useAuthSubmission();
 
@@ -21,11 +23,16 @@ export default function SignUp() {
       showError("Please enter your name.");
       return;
     }
+    const passwordError = newPasswordError(form.password);
+    if (passwordError) {
+      showError(passwordError);
+      return;
+    }
     await submit(
       () => register({ name: form.name.trim(), email: form.email.trim(), password: form.password }),
       () => {
-        setForm({ name: "", ...emptyCredentials });
-        return "Your account is ready. Sign in to continue.";
+        navigate("/signin", { replace: true, state: { message: "Your account is ready. Sign in to continue.", email: form.email.trim() } });
+        return "";
       },
     );
   };

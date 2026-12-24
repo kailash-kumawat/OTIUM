@@ -13,8 +13,7 @@ export const sendPasswordResetEmail = async (email, resetLink) => {
       },
     );
 
-    console.log("if that email exists, we've sent a reset link");
-  } catch (error) {
-    console.error("EmailJS failed:", error);
+  } catch {
+    console.error("Password reset email delivery failed");
   }
 };
